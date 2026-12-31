@@ -62,12 +62,12 @@ button:hover{transform:translateY(-2px)}button:active{transform:scale(.96)}
     <h2>Tạo key mới</h2>
     <div class="grid2">
       <div><label for="amount">Thời hạn</label><input id="amount" type="number" min="1" value="1" required></div>
-      <div><label for="unit">Đơn vị</label><select id="unit"><option value="hour">Giờ</option><option value="day" selected>Ngày</option><option value="month">Tháng</option></select></div>
+      <div><label for="unit">Đơn vị</label><select id="unit"><option value="minute">Phút</option><option value="hour">Giờ</option><option value="day" selected>Ngày</option><option value="month">Tháng</option><option value="permanent">Vĩnh viễn</option></select></div>
     </div>
     <button class="main"><span class="plus" aria-hidden="true">+</span>Tạo key ngay</button>
   </form>
   <div class="card">
-    <div class="row"><h2>Danh sách key</h2><button id="refresh">Làm mới</button></div>
+    <div class="row"><h2>Danh sách key</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="copyAll">Sao chép tất cả KEY</button><button id="refresh">Làm mới</button></div></div>
     <p>Tối đa 500 key gần nhất</p>
     <div id="list"></div>
   </div>
@@ -93,13 +93,14 @@ function el(tag,text){const n=document.createElement(tag);n.textContent=text;ret
 async function load(){
  const data=await call(API.keys);const keys=data.keys||[];const now=Date.now();
  $('sTotal').textContent=data.stats?.total??keys.length;
- $('sActive').textContent=data.stats?.active??keys.filter(k=>!k.revoked&&k.expires_at>now).length;
- $('sExpired').textContent=data.stats?.expired??keys.filter(k=>!k.revoked&&k.expires_at<=now).length;
+ $('sActive').textContent=data.stats?.active??keys.filter(k=>!k.revoked&&(k.expires_at===0||k.expires_at>now)).length;
+ $('sExpired').textContent=data.stats?.expired??keys.filter(k=>!k.revoked&&k.expires_at!==0&&k.expires_at<=now).length;
  $('sRevoked').textContent=data.stats?.revoked??keys.filter(k=>k.revoked).length;
  $('list').replaceChildren(...keys.map(k=>{
   const box=el('div','');box.className='key';
-  const status=k.revoked?'Đã thu hồi':k.expires_at<=now?'Hết hạn':'Đang hoạt động';
-  box.append(el('code',k.key_value),el('small',status+' · '+k.duration_label+' · Hết hạn: '+fmt(k.expires_at)));
+  const status=k.revoked?'Đã thu hồi':k.expires_at!==0&&k.expires_at<=now?'Hết hạn':'Đang hoạt động';
+  const expiry=k.expires_at===0?'Không thời hạn':fmt(k.expires_at);
+  box.append(el('code',k.key_value),el('small',status+' · '+k.duration_label+' · '+(k.expires_at===0?'Vĩnh viễn':'Hết hạn: '+expiry)));
   const copy=el('button','Sao chép');copy.onclick=run(async()=>{await navigator.clipboard.writeText(k.key_value);say('Đã sao chép KEY.')});box.append(copy);
   if(!k.revoked){const rv=el('button','Thu hồi');rv.style.marginLeft='8px';rv.onclick=run(async()=>{if(confirm('Thu hồi KEY này?')){await call(API.keys+'/'+k.id,{method:'DELETE'});await load();say('Đã thu hồi KEY.')}});box.append(rv)}
   return box;
@@ -107,8 +108,9 @@ async function load(){
  if(!keys.length)$('list').append(el('p','Chưa có KEY nào.'));
 }
 $('login').onsubmit=run(async()=>{const data=await call(API.login,{method:'POST',body:{password:$('pass').value}});token=data.token;sessionStorage.setItem('cyber_admin_token',token);$('pass').value='';show(true);await load()});
-$('create').onsubmit=run(async()=>{const data=await call(API.keys,{method:'POST',body:{amount:Number($('amount').value),unit:$('unit').value}});await load();say('Đã tạo KEY: '+data.key+' · Hết hạn: '+fmt(data.expires_at));});
+$('create').onsubmit=run(async()=>{const data=await call(API.keys,{method:'POST',body:{amount:Number($('amount').value),unit:$('unit').value}});await load();say('Đã tạo KEY: '+data.key+' · '+(data.expires_at===0?'Vĩnh viễn':'Hết hạn: '+fmt(data.expires_at)));});
 $('refresh').onclick=run(load);
+$('copyAll').onclick=run(async()=>{const data=await call(API.keys);const all=(data.keys||[]).map(k=>k.key_value);if(!all.length){say('Chưa có KEY để sao chép.');return;}await navigator.clipboard.writeText(all.join('\\n'));say('Đã sao chép '+all.length+' KEY.');});
 $('logout').onclick=()=>{token='';sessionStorage.removeItem('cyber_admin_token');show(false);say('Đã đăng xuất.')};
 if(token){show(true);load().catch(err=>say(err.message))}else show(false);
 </script>
