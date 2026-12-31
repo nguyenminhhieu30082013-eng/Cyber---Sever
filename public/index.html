@@ -15,6 +15,10 @@ h1{margin:0;font-size:34px;text-shadow:0 0 18px rgba(61,255,176,.45)}h2{margin:0
 p{color:#a8bddb;margin:6px 0 16px}
 .card{background:rgba(16,28,52,.85);border:1px solid rgba(110,255,200,.28);border-radius:22px;padding:22px;margin-bottom:16px;box-shadow:0 0 40px rgba(40,230,170,.1);animation:rise .6s ease both}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.tabs{display:flex;gap:10px;margin:18px 0 16px;padding:6px;border:1px solid rgba(110,255,200,.22);border-radius:16px;background:rgba(7,15,33,.8)}
+.tab{flex:1;min-height:46px;border-color:transparent;background:transparent;color:#a8bddb}
+.tab.active{color:#04131f;border:0;background:linear-gradient(110deg,#3dffb0,#22b8ff);box-shadow:0 0 22px rgba(61,255,176,.2)}
+
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
 .stats .card{margin:0;color:#a8bddb}.stats b{display:block;font-size:36px;color:#3dffb0}
 label{display:block;font-size:14px;font-weight:600;margin:10px 0 8px}
@@ -52,6 +56,11 @@ button:hover{transform:translateY(-2px)}button:active{transform:scale(.96)}
 </form>
 <section id="app" hidden>
   <div class="row"><div><h1>Cyber Server</h1><p>Admin TinhBatLuc Dev</p></div><button id="logout">Đăng xuất</button></div>
+  <nav class="tabs" aria-label="Khu vực quản trị">
+    <button type="button" class="tab active" id="tabDashboard" aria-selected="true">Tổng quan</button>
+    <button type="button" class="tab" id="tabVault" aria-selected="false">Kho KEY đã tạo</button>
+  </nav>
+  <section id="dashboardPane">
   <div class="stats">
     <div class="card">Tổng key<b id="sTotal">0</b></div>
     <div class="card">Đang hoạt động<b id="sActive">0</b></div>
@@ -66,11 +75,14 @@ button:hover{transform:translateY(-2px)}button:active{transform:scale(.96)}
     </div>
     <button class="main"><span class="plus" aria-hidden="true">+</span>Tạo key ngay</button>
   </form>
-  <div class="card">
-    <div class="row"><h2>Danh sách key</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="copyAll">Sao chép tất cả KEY</button><button id="refresh">Làm mới</button></div></div>
-    <p>Toàn bộ KEY đã tạo</p>
-    <div id="list"></div>
-  </div>
+  </section>
+  <section id="vaultPane" hidden>
+    <div class="card">
+      <div class="row"><h2>Kho KEY đã tạo</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="copyAll">Sao chép tất cả KEY</button><button id="refresh">Làm mới</button></div></div>
+      <p>Tất cả KEY được tạo sẽ tự động lưu vào kho dữ liệu và hiển thị tại đây, kể cả khi đăng xuất hoặc tải lại trang.</p>
+      <div id="list"></div>
+    </div>
+  </section>
 </section>
 </main>
 <script>
@@ -89,6 +101,15 @@ async function call(url,{method='GET',body}={}){
 }
 const run=fn=>async e=>{e?.preventDefault();say('');try{await fn()}catch(err){say(err.message)}};
 function show(on){$('app').hidden=!on;$('login').hidden=on}
+function setTab(tab){
+ const vault=tab==='vault';
+ $('dashboardPane').hidden=vault;
+ $('vaultPane').hidden=!vault;
+ $('tabDashboard').classList.toggle('active',!vault);
+ $('tabVault').classList.toggle('active',vault);
+ $('tabDashboard').setAttribute('aria-selected',String(!vault));
+ $('tabVault').setAttribute('aria-selected',String(vault));
+}
 function el(tag,text){const n=document.createElement(tag);n.textContent=text;return n}
 async function load(){
  const data=await call(API.keys);const keys=data.keys||[];const now=Date.now();
@@ -109,6 +130,8 @@ async function load(){
 }
 $('login').onsubmit=run(async()=>{const data=await call(API.login,{method:'POST',body:{password:$('pass').value}});token=data.token;sessionStorage.setItem('cyber_admin_token',token);$('pass').value='';show(true);await load()});
 $('create').onsubmit=run(async()=>{const data=await call(API.keys,{method:'POST',body:{amount:Number($('amount').value),unit:$('unit').value}});await load();say('Đã tạo KEY: '+data.key+' · '+(data.expires_at===0?'Vĩnh viễn':'Hết hạn: '+fmt(data.expires_at)));});
+$('tabDashboard').onclick=()=>setTab('dashboard');
+$('tabVault').onclick=run(async()=>{setTab('vault');await load()});
 $('refresh').onclick=run(load);
 $('copyAll').onclick=run(async()=>{const data=await call(API.keys);const all=(data.keys||[]).map(k=>k.key_value);if(!all.length){say('Chưa có KEY để sao chép.');return;}await navigator.clipboard.writeText(all.join('\\n'));say('Đã sao chép '+all.length+' KEY.');});
 $('logout').onclick=()=>{token='';sessionStorage.removeItem('cyber_admin_token');show(false);say('Đã đăng xuất.')};
