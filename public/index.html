@@ -1,33 +1,116 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090711"><title>Cyber - Sever</title>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cyber Server – Quản trị key</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&family=Chakra+Petch:wght@600;700&display=swap">
 <style>
-:root{color-scheme:dark;font-family:Inter,"SF Pro Display",system-ui,-apple-system,sans-serif;background:#080610;color:#f7f1ff;--muted:#a99bbd;--line:#30203f;--violet:#a855f7;--pink:#e879f9}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#552078 0,transparent 42%),radial-gradient(ellipse at 100% 45%,#24103d 0,transparent 38%),#080610}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;background-image:linear-gradient(#a855f7 1px,transparent 1px),linear-gradient(90deg,#a855f7 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(to bottom,#000,transparent 70%)}
-.wrap{position:relative;max-width:1160px;margin:auto;padding:38px 22px 64px}.brand{font-size:10px;letter-spacing:5px;font-weight:800;color:#d8a8ff;text-transform:uppercase}.head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:8px 0 26px}.head h1{font-size:clamp(27px,4vw,38px);letter-spacing:-1.5px;margin:8px 0 5px}.muted{color:var(--muted);font-size:13px}
-.panel,.stat{background:linear-gradient(145deg,#191124ed,#100b19f5);border:1px solid #4b2a63;border-radius:20px;padding:23px;box-shadow:0 18px 55px #0008,inset 0 1px #ffffff0b}
-.login{max-width:440px;margin:13vh auto;padding:32px}.login h1{font-size:30px;margin:12px 0 6px}.field{display:grid;gap:9px;margin:16px 0}.field label{font-size:12px;color:#d9c8e8;font-weight:650}
-input,select{width:100%;padding:14px 15px;border-radius:12px;border:1px solid #503568;background:#0c0812;color:#fff;font:inherit;outline:none}input:focus,select:focus{border-color:#bd73ff;box-shadow:0 0 0 3px #a855f72b}
-button{border:1px solid #d49aff;border-radius:12px;padding:13px 18px;background:linear-gradient(115deg,#a855f7,#7026bd 65%,#4c1d95);color:white;font:inherit;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 7px 24px #8b35df38;transition:transform .16s,filter .16s}button:hover{filter:brightness(1.13);transform:translateY(-1px)}button.secondary{background:#21162c;border-color:#523765;box-shadow:none}button.danger{background:#45172e;border-color:#a83c70;box-shadow:none}
-.error{color:#ff91b7;min-height:20px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}.stat{padding:20px;position:relative;overflow:hidden}.stat:after{content:"";position:absolute;width:75px;height:75px;border-radius:50%;right:-30px;top:-30px;background:#a855f72b;filter:blur(2px)}.stat strong{display:block;font-size:31px;letter-spacing:-1px;margin-top:9px;color:#f0d8ff}
-.tools{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.tools .field{min-width:140px;flex:1}.tools button{height:46px}.tablewrap{overflow:auto;margin-top:14px;border:1px solid #30213e;border-radius:13px}table{border-collapse:collapse;width:100%;min-width:650px;background:#0e0a15}th,td{text-align:left;padding:15px 12px;border-bottom:1px solid #2b1d37;font-size:12px}th{color:#cda9e8;background:#1a1123;font-size:10px;letter-spacing:1px;text-transform:uppercase}tr:last-child td{border-bottom:0}.key{font-family:ui-monospace,SFMono-Regular,monospace;color:#e5baff;letter-spacing:.3px}.hidden{display:none}.notice{margin:14px 0 0;color:#d7bde9;font-size:13px;line-height:1.8}.head .brand{margin-bottom:4px}#app>.panel+.panel{margin-top:16px!important}#app>.panel h2{font-size:18px;letter-spacing:-.3px;margin:0 0 8px}
-@media(max-width:700px){.wrap{padding:24px 13px 44px}.stats{grid-template-columns:repeat(2,1fr);gap:9px}.stat{padding:16px}.stat strong{font-size:26px}.panel{padding:17px;border-radius:16px}.head h1{font-size:27px}.login{margin:10vh auto;padding:24px}.head{align-items:flex-start}.head button{padding:10px 12px}}
-</style></head><body><main class="wrap">
-<div class="brand">CYBER SECURITY SYSTEM</div>
-<section id="login" class="panel login"><h1>Cyber - Sever</h1><p class="muted">Đăng nhập khu vực quản trị KEY</p><form id="loginForm"><div class="field"><label>Mật khẩu Admin</label><input id="password" type="password" autocomplete="current-password" required></div><button type="submit">Đăng nhập</button><p id="loginError" class="error"></p></form></section>
-<section id="app" class="hidden"><header class="head"><div><div class="brand">ADMIN CONTROL CENTER</div><h1>Cyber - Sever</h1><div class="muted">Quản lý và phát hành KEY CYBER</div></div><button class="secondary" id="logout">Đăng xuất</button></header>
-<div class="stats"><div class="stat"><span class="muted">Tổng KEY</span><strong id="total">0</strong></div><div class="stat"><span class="muted">Đang hoạt động</span><strong id="active">0</strong></div><div class="stat"><span class="muted">Hết hạn</span><strong id="expired">0</strong></div><div class="stat"><span class="muted">Đã thu hồi</span><strong id="revoked">0</strong></div></div>
-<section class="panel"><h2>Tạo KEY mới</h2><form id="createForm" class="tools"><div class="field"><label>Số lượng thời hạn</label><input id="amount" type="number" min="1" max="3650" value="1" required></div><div class="field"><label>Đơn vị</label><select id="unit"><option value="hour">Giờ</option><option value="day" selected>Ngày</option><option value="month">Tháng (30 ngày)</option></select></div><button type="submit">＋ Tạo KEY</button></form><div id="created" class="notice"></div></section>
-<section class="panel" style="margin-top:16px"><div class="head"><div><h2>Danh sách KEY</h2><div class="muted">Tối đa 500 KEY gần nhất</div></div><button class="secondary" id="refresh">Làm mới</button></div><div class="tablewrap"><table><thead><tr><th>KEY</th><th>Thời hạn</th><th>Ngày tạo</th><th>Hết hạn</th><th>Trạng thái</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></section></section></main>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#f2f8ff;font-family:'Be Vietnam Pro',sans-serif;background:#050b18 linear-gradient(rgba(120,180,255,.07) 1px,transparent 1px);background-image:linear-gradient(rgba(120,180,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(120,180,255,.07) 1px,transparent 1px),radial-gradient(circle at 50% 0,rgba(30,230,160,.22),transparent 45%);background-size:40px 40px,40px 40px,100% 100%;animation:grid 6s linear infinite}
+main{max-width:720px;margin:auto;padding:28px 16px}
+[hidden]{display:none!important}
+h1,h2,b{font-family:'Chakra Petch',sans-serif}
+h1{margin:0;font-size:34px;text-shadow:0 0 18px rgba(61,255,176,.45)}h2{margin:0;font-size:22px}
+p{color:#a8bddb;margin:6px 0 16px}
+.card{background:rgba(16,28,52,.85);border:1px solid rgba(110,255,200,.28);border-radius:22px;padding:22px;margin-bottom:16px;box-shadow:0 0 40px rgba(40,230,170,.1);animation:rise .6s ease both}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.stats .card{margin:0;color:#a8bddb}.stats b{display:block;font-size:36px;color:#3dffb0}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 8px}
+input,select{width:100%;height:52px;padding:0 14px;font-size:16px;color:#f2f8ff;background:#070f21;border:1px solid #4f6b99;border-radius:14px}
+input:focus,select:focus{outline:2px solid #3dffb0;box-shadow:0 0 20px rgba(61,255,176,.4)}
+button{min-height:46px;padding:0 18px;border:1px solid #38537f;border-radius:12px;background:#0d1a33;color:#c9fbe6;font:700 15px 'Chakra Petch',sans-serif;cursor:pointer;transition:transform .2s}
+button:hover{transform:translateY(-2px)}button:active{transform:scale(.96)}
+.main{width:100%;margin-top:16px;border:0;color:#04131f;background:linear-gradient(110deg,#3dffb0,#22b8ff,#c4fff0,#22b8ff,#3dffb0);background-size:250% 100%;animation:shine 3s linear infinite}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.key{border-top:1px solid #263a5e;padding:14px 0}.key code{display:block;word-break:break-all;color:#3dffb0;font-size:15px}.key small{display:block;color:#a8bddb;margin:6px 0}
+#msg{min-height:22px;text-align:center;color:#ffd27a;font-size:14px}
+@keyframes grid{to{background-position:0 40px,40px 0,0 0}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes shine{to{background-position:-250% 0}}
+#login{max-width:420px;margin:9vh auto 0;padding:36px 26px;text-align:center;border-radius:28px;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 60px rgba(40,230,170,.2)}
+#login label{text-align:left}#login input{text-align:center;letter-spacing:3px}
+.logo{width:84px;height:84px;margin:0 auto 18px;border-radius:26px;display:grid;place-items:center;background:linear-gradient(145deg,#3dffb0,#22b8ff);box-shadow:0 0 40px rgba(61,255,176,.5);animation:float 3s ease-in-out infinite}
+.main{height:58px;font-size:18px;letter-spacing:1px;border-radius:16px;box-shadow:0 10px 30px rgba(34,200,220,.4)}
+#create .main{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:20px}
+.plus{width:30px;height:30px;border-radius:50%;background:#04131f;color:#3dffb0;display:grid;place-items:center;font-size:22px;line-height:1}
+@keyframes float{50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div id="msg" role="status"></div>
+<form id="login" class="card">
+  <div class="logo"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#04131f" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><circle cx="12" cy="10.5" r="2.2"/><path d="M12 12.7V16"/></svg></div>
+  <h1>Cyber Server</h1>
+  <p>Đăng nhập khu vực quản trị key</p>
+  <label for="pass">Mật khẩu Admin</label>
+  <input id="pass" type="password" autocomplete="current-password" required>
+  <button class="main">Đăng nhập</button>
+</form>
+<section id="app" hidden>
+  <div class="row"><div><h1>Cyber Server</h1><p>Admin TinhBatLuc Dev</p></div><button id="logout">Đăng xuất</button></div>
+  <div class="stats">
+    <div class="card">Tổng key<b id="sTotal">0</b></div>
+    <div class="card">Đang hoạt động<b id="sActive">0</b></div>
+    <div class="card">Hết hạn<b id="sExpired">0</b></div>
+    <div class="card">Đã thu hồi<b id="sRevoked">0</b></div>
+  </div>
+  <form id="create" class="card">
+    <h2>Tạo key mới</h2>
+    <div class="grid2">
+      <div><label for="amount">Thời hạn</label><input id="amount" type="number" min="1" value="1" required></div>
+      <div><label for="unit">Đơn vị</label><select id="unit"><option value="hour">Giờ</option><option value="day" selected>Ngày</option><option value="month">Tháng</option></select></div>
+    </div>
+    <button class="main"><span class="plus" aria-hidden="true">+</span>Tạo key ngay</button>
+  </form>
+  <div class="card">
+    <div class="row"><h2>Danh sách key</h2><button id="refresh">Làm mới</button></div>
+    <p>Tối đa 500 key gần nhất</p>
+    <div id="list"></div>
+  </div>
+</section>
+</main>
 <script>
-let token=sessionStorage.getItem("cyber_admin_token")||"";
-const $=id=>document.getElementById(id), fmt=v=>new Date(v).toLocaleString("vi-VN");
-async function api(path,options={}){const r=await fetch(path,{...options,headers:{"content-type":"application/json","authorization":"Bearer "+token,...options.headers}});const d=await r.json();if(!r.ok)throw Error(d.error||d.message||"Có lỗi xảy ra");return d}
-function showApp(){ $("login").classList.add("hidden");$("app").classList.remove("hidden");load()}
-$("loginForm").onsubmit=async e=>{e.preventDefault();$("loginError").textContent="";try{const r=await fetch("/api/admin/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({password:$("password").value})});const d=await r.json();if(!r.ok)throw Error(d.error);token=d.token;sessionStorage.setItem("cyber_admin_token",token);showApp()}catch(x){$("loginError").textContent=x.message}};
-$("logout").onclick=()=>{token="";sessionStorage.removeItem("cyber_admin_token");$("app").classList.add("hidden");$("login").classList.remove("hidden")};
-async function load(){try{const d=await api("/api/admin/keys");["total","active","expired","revoked"].forEach(k=>$(k).textContent=d.stats[k]);$("rows").innerHTML=d.keys.map(k=>{const state=k.revoked?"Đã thu hồi":k.expires_at<=Date.now()?"Hết hạn":"Hoạt động";return '<tr><td class="key">'+k.key_value+'</td><td>'+k.duration_label+'</td><td>'+fmt(k.created_at)+'</td><td>'+fmt(k.expires_at)+'</td><td>'+state+'</td><td>'+(k.revoked?'': '<button class="danger" data-id="'+k.id+'">Thu hồi</button>')+'</td></tr>'}).join("")||'<tr><td colspan="6">Chưa có KEY nào.</td></tr>'}catch(e){if(e.message.includes("quyền"))$("logout").click();else alert(e.message)}}
-$("createForm").onsubmit=async e=>{e.preventDefault();try{const d=await api("/api/admin/keys",{method:"POST",body:JSON.stringify({amount:Number($("amount").value),unit:$("unit").value})});$("created").innerHTML='Đã tạo: <span class="key">'+d.key+'</span> <button class="secondary" id="copyKey">Sao chép</button> · Hết hạn '+fmt(d.expires_at);$("copyKey").onclick=()=>navigator.clipboard.writeText(d.key);load()}catch(x){alert(x.message)}};
-$("rows").onclick=async e=>{const b=e.target.closest("button[data-id]");if(!b||!confirm("Thu hồi KEY này?"))return;try{await api("/api/admin/keys/"+b.dataset.id,{method:"DELETE"});load()}catch(x){alert(x.message)}};
-$("refresh").onclick=load;if(token)showApp();
-</script></body></html>
+const API={login:'/api/admin/login',keys:'/api/admin/keys'};
+const $=id=>document.getElementById(id);
+let token=sessionStorage.getItem('cyber_admin_token')||'';
+const say=t=>$('msg').textContent=t;
+const fmt=v=>new Date(v).toLocaleString('vi-VN');
+async function call(url,{method='GET',body}={}){
+ const headers={'Content-Type':'application/json'};
+ if(token) headers.Authorization='Bearer '+token;
+ const res=await fetch(url,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});
+ let data={};try{data=await res.json()}catch{}
+ if(!res.ok){if(res.status===401&&url!==API.login){token='';sessionStorage.removeItem('cyber_admin_token');show(false)}throw new Error(data.error||data.message||('Máy chủ báo lỗi '+res.status))}
+ return data;
+}
+const run=fn=>async e=>{e?.preventDefault();say('');try{await fn()}catch(err){say(err.message)}};
+function show(on){$('app').hidden=!on;$('login').hidden=on}
+function el(tag,text){const n=document.createElement(tag);n.textContent=text;return n}
+async function load(){
+ const data=await call(API.keys);const keys=data.keys||[];const now=Date.now();
+ $('sTotal').textContent=data.stats?.total??keys.length;
+ $('sActive').textContent=data.stats?.active??keys.filter(k=>!k.revoked&&k.expires_at>now).length;
+ $('sExpired').textContent=data.stats?.expired??keys.filter(k=>!k.revoked&&k.expires_at<=now).length;
+ $('sRevoked').textContent=data.stats?.revoked??keys.filter(k=>k.revoked).length;
+ $('list').replaceChildren(...keys.map(k=>{
+  const box=el('div','');box.className='key';
+  const status=k.revoked?'Đã thu hồi':k.expires_at<=now?'Hết hạn':'Đang hoạt động';
+  box.append(el('code',k.key_value),el('small',status+' · '+k.duration_label+' · Hết hạn: '+fmt(k.expires_at)));
+  const copy=el('button','Sao chép');copy.onclick=run(async()=>{await navigator.clipboard.writeText(k.key_value);say('Đã sao chép KEY.')});box.append(copy);
+  if(!k.revoked){const rv=el('button','Thu hồi');rv.style.marginLeft='8px';rv.onclick=run(async()=>{if(confirm('Thu hồi KEY này?')){await call(API.keys+'/'+k.id,{method:'DELETE'});await load();say('Đã thu hồi KEY.')}});box.append(rv)}
+  return box;
+ }));
+ if(!keys.length)$('list').append(el('p','Chưa có KEY nào.'));
+}
+$('login').onsubmit=run(async()=>{const data=await call(API.login,{method:'POST',body:{password:$('pass').value}});token=data.token;sessionStorage.setItem('cyber_admin_token',token);$('pass').value='';show(true);await load()});
+$('create').onsubmit=run(async()=>{const data=await call(API.keys,{method:'POST',body:{amount:Number($('amount').value),unit:$('unit').value}});await load();say('Đã tạo KEY: '+data.key+' · Hết hạn: '+fmt(data.expires_at));});
+$('refresh').onclick=run(load);
+$('logout').onclick=()=>{token='';sessionStorage.removeItem('cyber_admin_token');show(false);say('Đã đăng xuất.')};
+if(token){show(true);load().catch(err=>say(err.message))}else show(false);
+</script>
+</body>
+</html>
