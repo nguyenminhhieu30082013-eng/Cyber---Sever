@@ -55,7 +55,7 @@ export default {
     const row = await env.DB.prepare("SELECT id, expires_at, revoked FROM keys WHERE key_value = ?").bind(key).first();
     if (!row) return json({ok:false, message:"KEY không tồn tại"});
     if (row.revoked) return json({ok:false, message:"KEY đã bị thu hồi"});
-    if (row.expires_at <= Date.now()) return json({ok:false, message:"KEY đã hết hạn", expired:true});
+    if (row.expires_at !== 0 && row.expires_at <= Date.now()) return json({ok:false, message:"KEY đã hết hạn", expired:true});
     await env.DB.prepare("UPDATE keys SET last_verified_at = ? WHERE id = ?").bind(Date.now(),row.id).run();
     return json({ok:true, message:"Xác thực KEY thành công", expires_at:row.expires_at});
    }
@@ -65,18 +65,19 @@ export default {
      const {results} = await env.DB.prepare("SELECT id,key_value,duration_label,created_at,expires_at,revoked,last_verified_at FROM keys ORDER BY created_at DESC LIMIT 500").all();
      return json({keys:results, stats:{
       total:results.length,
-      active:results.filter(k=>!k.revoked && k.expires_at>Date.now()).length,
-      expired:results.filter(k=>!k.revoked && k.expires_at<=Date.now()).length,
+      active:results.filter(k=>!k.revoked && (k.expires_at===0 || k.expires_at>Date.now())).length,
+      expired:results.filter(k=>!k.revoked && k.expires_at!==0 && k.expires_at<=Date.now()).length,
       revoked:results.filter(k=>k.revoked).length
      }});
     }
     if (url.pathname === "/api/admin/keys" && request.method === "POST") {
      const body = await request.json();
-     const units = {hour:3600000,day:86400000,month:30*86400000};
+     const units = {minute:60000,hour:3600000,day:86400000,month:30*86400000};
      const amount = Number(body.amount);
-     if (!Number.isInteger(amount) || amount < 1 || amount > 3650 || !units[body.unit]) return json({error:"Thời hạn KEY không hợp lệ"},400);
-     const key = makeKey(), now = Date.now(), expires = now + amount*units[body.unit];
-     const label = amount + " " + ({hour:"giờ",day:"ngày",month:"tháng"}[body.unit]);
+     const permanent = body.unit === "permanent";
+     if (!permanent && (!Number.isInteger(amount) || amount < 1 || amount > 525600 || !units[body.unit])) return json({error:"Thời hạn KEY không hợp lệ"},400);
+     const key = makeKey(), now = Date.now(), expires = permanent ? 0 : now + amount*units[body.unit];
+     const label = permanent ? "Vĩnh viễn" : amount + " " + ({minute:"phút",hour:"giờ",day:"ngày",month:"tháng"}[body.unit]);
      await env.DB.prepare("INSERT INTO keys (key_value,duration_label,created_at,expires_at,revoked) VALUES (?,?,?,?,0)").bind(key,label,now,expires).run();
      return json({ok:true,key,expires_at:expires,duration_label:label},201);
     }
