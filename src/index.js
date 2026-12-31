@@ -62,7 +62,7 @@ export default {
    if (url.pathname.startsWith("/api/admin/")) {
     if (!await adminOnly(request,env)) return json({error:"Không có quyền truy cập"},401);
     if (url.pathname === "/api/admin/keys" && request.method === "GET") {
-     const {results} = await env.DB.prepare("SELECT id,key_value,duration_label,created_at,expires_at,revoked,last_verified_at FROM keys ORDER BY created_at DESC LIMIT 500").all();
+     const {results} = await env.DB.prepare("SELECT id,key_value,duration_label,created_at,expires_at,revoked,last_verified_at FROM keys ORDER BY created_at DESC").all();
      return json({keys:results, stats:{
       total:results.length,
       active:results.filter(k=>!k.revoked && (k.expires_at===0 || k.expires_at>Date.now())).length,
