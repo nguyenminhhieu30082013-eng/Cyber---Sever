@@ -32,7 +32,7 @@ async function validToken(request, secret) {
 function makeKey() {
   const bytes = crypto.getRandomValues(new Uint8Array(18));
   const raw = Array.from(bytes, b => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join("");
-  return "CYBER-" + raw.match(/.{1,6}/g).join("-");
+  return "SONIC-" + raw.match(/.{1,6}/g).join("-");
 }
 const adminOnly = async (request, env) => validToken(request, env.ADMIN_SECRET);
 
@@ -41,7 +41,7 @@ export default {
   if (request.method === "OPTIONS") return cors();
   const url = new URL(request.url);
   try {
-   if (url.pathname === "/api/health") return json({ok:true, service:"Cyber - Sever"});
+   if (url.pathname === "/api/health") return json({ok:true, service:"SONIC - Sever"});
    if (url.pathname === "/api/admin/login" && request.method === "POST") {
     const body = await request.json();
     if (!env.ADMIN_PASSWORD || !env.ADMIN_SECRET) return json({error:"Server chưa cấu hình ADMIN_PASSWORD/ADMIN_SECRET"},500);
@@ -89,7 +89,7 @@ export default {
    }
    if (url.pathname.startsWith("/api/")) return json({error:"Không tìm thấy API"},404);
    if (env.ASSETS) return env.ASSETS.fetch(request);
-   return new Response("Cyber - Sever is running");
+   return new Response("SONIC - Sever is running");
   } catch (error) { return json({error:"Lỗi máy chủ", detail: String(error?.message || error)},500); }
  }
 };
